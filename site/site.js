@@ -45,7 +45,81 @@
     var side = document.querySelector('details.side');
     if (side && matchMedia('(max-width: 900px)').matches) side.removeAttribute('open');
     openPlate(location.hash.slice(1), false);
+    alignTables();
   }
+  /* Однакові таблиці на сторінці — однакові колонки (автор, 2026-11-29). Група — таблиці з тією самою кількістю
+     колонок і тією самою першою клітинкою шапки. Усі рядки групи складаємо в одну невидиму таблицю; браузер
+     розкладає її, як звичайну (слова не рвуться, ширина не більша за аркуш), і кожна таблиця групи отримує її
+     ширини колонок у пікселях. Не влізла в аркуш — пробуємо щільніше (бічні відступи клітинок 4 px замість 10:
+     на «Таблицях натхнення» найдовші слова п'яти таблиць разом ширші за аркуш на ~60 px). Не влізла й так (вузький
+     екран) і кожна таблиця групи й так гортається — колонки однакові все одно, а таблиця гортається вбік у смузі .tbl-scroll (сама таблиця з фіксованими
+     колонками гортатися не вміє). Таблиці з власним правилом
+     у site.css (table-layout: fixed, як на «Перках») не чіпаємо. */
+  function alignTables() {
+    var text = document.querySelector('.text'), groups = {};
+    if (!text) return;
+    text.querySelectorAll(':scope > table, :scope > .tbl-scroll > table').forEach(function (t) {
+      var cg = t.querySelector('colgroup.al-cols'); if (cg) cg.remove();
+      if (t.parentNode.classList.contains('tbl-scroll')) t.parentNode.replaceWith(t);
+      t.classList.remove('al', 'tight'); t.style.width = '';
+      if (!t.rows.length || getComputedStyle(t).tableLayout === 'fixed') return;
+      var head = t.rows[0].cells, key = head.length + '|' + head[0].textContent.trim();
+      (groups[key] = groups[key] || []).push(t);
+    });
+    if (!text.offsetWidth) return;
+    Object.keys(groups).forEach(function (k) {
+      var g = groups[k];
+      if (g.length < 2) return;
+      var probe = document.createElement('table'), tb = probe.appendChild(document.createElement('tbody'));
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none';
+      g.forEach(function (t) { [].forEach.call(t.rows, function (r) { tb.appendChild(r.cloneNode(true)); }); });
+      text.appendChild(probe);
+      // ширини колонок + 1 px (межі клітинок у таблиці з фіксованими колонками з'їдають дробові частки, і «d6»
+      // ламався на «d / 6»); не влазить в аркуш — зайве зрізаємо лише там, де колонка ширша за своє найдовше слово
+      var cols = function () { return [].map.call(tb.rows[0].cells, function (c) { return Math.ceil(c.getBoundingClientRect().width) + 1; }); },
+          sumOf = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); },
+          room = probe.clientWidth;
+      var plan = function () {
+        var w = cols(), total = sumOf(w);
+        if (total <= room) return w;
+        probe.style.width = '0'; var min = cols(); probe.style.width = '';
+        if (sumOf(min) > room) return null;
+        while (total > room) {
+          var best = -1;
+          w.forEach(function (x, i) { if (x > min[i] && (best < 0 || x - min[i] > w[best] - min[best])) best = i; });
+          w[best]--; total--;
+        }
+        return w;
+      };
+      var w = plan(), tight = false;
+      if (!w) { probe.classList.add('tight'); w = plan(); tight = !!w; if (!tight) probe.classList.remove('tight'); }
+      var ok = !!w;
+      // разом не влазять, а поодинці хоч одна влазить — краще різні колонки, ніж нова прокрутка вбік
+      if (!ok && !g.every(function (t) { return t.scrollWidth > t.clientWidth + 1; })) { probe.remove(); return; }
+      if (!ok) w = cols();
+      var total = sumOf(w);
+      probe.remove();
+      if (!total) return;
+      g.forEach(function (t) {
+        t.classList.toggle('tight', tight);
+        var cg = document.createElement('colgroup');
+        cg.className = 'al-cols';
+        w.forEach(function (x) { var c = document.createElement('col'); c.style.width = x + 'px'; cg.appendChild(c); });
+        t.insertBefore(cg, t.firstChild);
+        t.style.width = total + 'px';
+        t.classList.add('al');
+        if (!ok) {
+          var box = document.createElement('div');
+          box.className = 'tbl-scroll';
+          t.replaceWith(box); box.appendChild(t);
+        }
+      });
+    });
+  }
+  var alignTimer;
+  addEventListener('resize', function () { clearTimeout(alignTimer); alignTimer = setTimeout(alignTables, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignTables);
   /* Вступ «Де грати»: «Докладніше» відкриває панель під табличками, одну за раз */
   function openPlate(id, toggle) {
     var plate = id && document.getElementById(id);
@@ -204,6 +278,8 @@
     var main = document.querySelector('main'), nmain = doc.querySelector('main');
     main.replaceWith(document.importNode(nmain, true));
     document.body.className = doc.body.className;
+    if (doc.body.dataset.page) document.body.dataset.page = doc.body.dataset.page;   // своє оформлення сторінки (site.css)
+    else delete document.body.dataset.page;
     wikiTitle = doc.title; document.title = wikiTitle;
     var nh = doc.querySelector('.brand-home'); if (nh) homeLink.setAttribute('href', nh.getAttribute('href'));
     var canon = document.querySelector('link[rel="canonical"]'), nc = doc.querySelector('link[rel="canonical"]');
