@@ -498,7 +498,7 @@ class Site:
         pn += "</nav>"
         tool = self.tool_button(page, rel)
         return (self.head(f"{page.title} — Пустельники", rel, canonical=slug + "/")
-                + f'<body class="pg-rule">\n{self.header(rel)}<main class="frame">\n{self.tabs(rel)}<div class="layout">\n'
+                + f'<body class="pg-rule" data-page="{slug}">\n{self.header(rel)}<main class="frame">\n{self.tabs(rel)}<div class="layout">\n'
                 + f'<details class="side screen" open data-pagefind-ignore><summary>☰ Зміст розділу</summary><nav aria-label="Зміст">{self.side(rel, s["slug"], slug)}</nav></details>\n'
                 + f'<article class="paper sheet">\n<header class="sheet-head" data-pagefind-ignore><span class="crumb"><a href="{rel}">{esc(g)}</a> › <a href="{rel}#{s["slug"]}">{esc(s["title"])}</a></span><span>{pos} / {len(s["pages"])}</span></header>\n'
                 + f'<div class="text" data-pagefind-body>\n<h1 id="{heading_id(page.title)}">{esc(page.title)}</h1>\n{one_link_each(tool + chr(10) + htm)}\n</div>\n'

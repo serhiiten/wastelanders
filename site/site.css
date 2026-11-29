@@ -192,6 +192,10 @@ html[data-theme="dark"] .themebtn .th-sun{display:inline-flex}
    (автор, 2026-11-28, пакет Г-А, 4). 100cqw — ширина аркуша (.sheet — контейнер), мінус поля тексту (40 + 40 px). */
 .paper.sheet{container-type:inline-size}
 .text > table{width:max-content;max-width:calc(100cqw - 80px)}
+/* «Перки»: усі таблиці однакові — на всю ширину аркуша, перша колонка (назва й опис) 75 %, друга (вимоги) 25 %
+   (автор, 2026-11-29). Звичайна таблиця, а не блок, щоб table-layout:fixed тримав ширини колонок. */
+[data-page="perky"] .text > table{display:table;width:calc(100cqw - 80px);table-layout:fixed}
+[data-page="perky"] .text > table th:first-child{width:75%}
 .text th,.text td{border:1.5px solid #6b5636;padding:6px 10px;text-align:left;vertical-align:top}
 .text th{background:rgba(42,21,12,.12);font-family:'Roboto Condensed',sans-serif;font-weight:700}
 .text tr:nth-child(even) td{background:rgba(255,250,230,.35)}
@@ -396,6 +400,9 @@ html[data-theme="dark"] .fold > summary{color:#ef9d62}
   .sheet-head{padding:10px 18px}
   .text{padding:16px 18px 6px;font-size:16px}
   .text > table{max-width:calc(100cqw - 36px)}
+  /* вузький екран: вимогам 40 %, інакше слова «Маніпуляція», «використання.» рвуться посередині */
+  [data-page="perky"] .text > table{width:calc(100cqw - 36px)}
+  [data-page="perky"] .text > table th:first-child{width:60%}
   .text h1{font-size:28px}
   .text h2{font-size:21px}
   .pn{grid-template-columns:minmax(0,1fr);padding:10px 18px 0}
