@@ -85,7 +85,7 @@ notion: "21de66cd8c78803186b2e9a38f160a4f"
 
 **Додаткові матеріали:** Сергій Тимошкін
 
-[**Модуль Foundry VTT](https://foundryvtt.com/packages/wastelanders):** [Владислав Дракула](https://github.com/GMonlineua)
+[**Модуль Foundry VTT](https://foundryvtt.com/packages/wastelanders):** [Владислав Дракула](https://github.com/GMonlineua), Сергій Тен
 
 **Створення вікі:** Сергій Тен
 
