@@ -89,7 +89,7 @@ notion: "21de66cd8c78803186b2e9a38f160a4f"
 
 **Створення вікі:** Сергій Тен
 
-**Обкладинка:** [Катерина Сечко](https://www.instagram.com/kerritarin_ks/)
+**Обкладинка:** [Катерина Сечко](https://www.instagram.com/kerrritarin/)
 
 **Дизайн аркушів персонажів та каравану:** [Іллаір](https://t.me/dfcamp)
 
