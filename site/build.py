@@ -512,6 +512,8 @@ class Site:
         # the cover goes to the menu's background; the 8 picture buttons become the menu; the group callouts become cards
         body = re.sub(r"^!\[[^\]]*\]\(\.\./images/cover\.png\)\s*$", "", body, flags=re.M)
         for b in self.wiki.contents.get("buttons", []):
+            if "image" not in b:            # a site-only button has no Notion picture («Швидкий старт», 2026-11-29)
+                continue
             body = re.sub(r"^!\[[^\]]*\]\(\.\./images/" + re.escape(b["image"]) + r"\)\s*$", "", body, flags=re.M)
         m = re.search(r"^> \[!NOTE\]\n(?:>.*\n)*?> ## \*\*ПРАВИЛА ГРАВЦІВ\*\*", body, re.M)
         m2 = re.search(r"^> \[!NOTE\]\n(?:>.*\n)*?> ## НАД ГРОЮ ПРАЦЮВАЛИ", body, re.M)
@@ -689,7 +691,7 @@ class Site:
         for p in self.wiki.pages.values():
             used |= {m.group(2) for m in wikisrc.IMAGE_RE.finditer(p.body)}
         for name in sorted(used):
-            if name == "cover.png" or name in {b["image"] for b in self.wiki.contents.get("buttons", [])}:
+            if name == "cover.png" or name in {b.get("image") for b in self.wiki.contents.get("buttons", [])}:
                 continue
             shutil.copyfile(os.path.join(src, name), os.path.join(dst, name))
         im = Image.open(os.path.join(src, "cover.png")).convert("RGB")

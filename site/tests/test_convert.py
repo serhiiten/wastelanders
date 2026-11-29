@@ -44,8 +44,8 @@ for p in cpages.values():
     for line in p.body.split("\n"):
         ok(not NAV_TEXT.match(line), f"{p.slug}: navigation line «{line.strip()}»")
 # the home page's buttons (row 2.6): as the live Notion had them on 2026-11-28; three links changed by the author
-# the same day (package A, 7); Owlbear / Foundry VTT lead to their plate of the intro since package B (author 2026-11-28)
-BUTTONS = [("ПОЧАТИ ГРУ", "pro-hru.md"), ("тг", "https://t.me/wastelanderstrpg"),
+# the same day (package A, 7); «ШВИДКИЙ СТАРТ» is the site's own (author, 2026-11-29); Owlbear / Foundry VTT lead to their plate of the intro since package B (author 2026-11-28)
+BUTTONS = [("ПОЧАТИ ГРУ", "pro-hru.md"), ("ШВИДКИЙ СТАРТ", "shvydkyi-start-hravtsiam.md"), ("тг", "https://t.me/wastelanderstrpg"),
            ("СТВОРИТИ ПЕРСОНАЖА", "character_generator.html"), ("СТВОРИТИ КАРАВАН", "caravan_generator.html"),
            ("СТВОРИТИ СПРАВУ", "all_generators.html"), ("ПОЧАТИ ПОДОРОЖ", "#owlbear"),
            ("СТВОРИТИ БИТВУ", "#foundry"), ("генератори натхнення", "all_generators.html#tables")]

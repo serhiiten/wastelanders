@@ -221,11 +221,13 @@ for a in anchors:
 # ---------- 3.12: the buttons of the Notion home page (package A, 7: three relabelled, one hidden, author 2026-11-28) ----------
 menu = re.findall(r'<a class="mi" href="([^"]+)"([^>]*)><span class="lamp" aria-hidden="true"></span><span class="mi-t">([^<]+)</span>', home)
 btns = [b for b in wiki.contents["buttons"] if b.get("menu") is not False]
-ok(len(menu) == len(btns) == 7, f"3.12 seven menu buttons (got {len(menu)})")
-ok([b.get("label", b["text"]) for b in btns][4:] == ["Термінал Доглядача", "Доповнення Owlbear", "Модуль Foundry VTT"],
+ok(len(menu) == len(btns) == 8, f"3.12 eight menu buttons (got {len(menu)})")
+ok([b.get("label", b["text"]) for b in btns][5:] == ["Термінал Доглядача", "Доповнення Owlbear", "Модуль Foundry VTT"],
    "A7 the last three buttons: Термінал Доглядача, Доповнення Owlbear, Модуль Foundry VTT")
 ok("ГЕНЕРАТОРИ НАТХНЕННЯ" not in home.split('<nav class="panel"')[1].split("</nav>")[0].upper(), "A7 «Генератори натхнення» is not in the menu")
-ok([b["link"] for b in btns][4:] == ["all_generators.html", "#owlbear", "#foundry"], "A7 + Б.1 the buttons' links: Owlbear / Foundry VTT → their plate")
+ok([b["link"] for b in btns][5:] == ["all_generators.html", "#owlbear", "#foundry"], "A7 + Б.1 the buttons' links: Owlbear / Foundry VTT → their plate")
+ok([b.get("label", b["text"]) for b in btns][:2] == ["Правила гри", "Швидкий старт"], "2026-11-29 «Правила гри», then «Швидкий старт» under it")
+ok(btns[1]["link"] == "shvydkyi-start-hravtsiam.md", "2026-11-29 «Швидкий старт» → the page «Гравцям» of the quick start")
 ok("index.html#" not in home.split('<nav class="panel"')[1].split("</nav>")[0], "Б.1 no menu button leads to index.html#")
 for (href, attrs, text), b in zip(menu, btns):
     ok(html.unescape(text) == b.get("label", b["text"]), f"3.12 button text «{text}» = «{b.get('label', b['text'])}»")

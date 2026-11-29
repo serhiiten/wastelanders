@@ -210,8 +210,12 @@ groups:
 # the home page's picture buttons (Notion lost their links in the export; taken from the live Notion 2026-11-28)
 buttons:
   - text: "ПОЧАТИ ГРУ"
+    label: "Правила гри"          # author, 2026-11-29
     image: pochaty-hru.png
     link: pro-hru.md
+  - text: "ШВИДКИЙ СТАРТ"         # site only, no Notion picture (author, 2026-11-29)
+    label: "Швидкий старт"
+    link: shvydkyi-start-hravtsiam.md
   - text: "тг"
     label: "TELEGRAM"       # the button's text on the site (author, 2026-11-28); `text` is the Notion picture's name
     image: telegram.png

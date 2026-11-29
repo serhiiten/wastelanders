@@ -190,7 +190,7 @@ class Wiki:
         for b in self.contents.get("buttons", []):
             if b["link"].endswith(".md") and b["link"][:-3] not in self.pages:
                 out.append(f"contents.yml, кнопка «{b['text']}»: немає сторінки {b['link']}")
-            if not os.path.exists(os.path.join(self.dir, "images", b["image"])):
+            if "image" in b and not os.path.exists(os.path.join(self.dir, "images", b["image"])):
                 out.append(f"contents.yml, кнопка «{b['text']}»: немає картинки images/{b['image']}")
         for p in self.pages.values():
             if p.site_at and (p.site or p.site_at not in self.pages or not p.tool):
