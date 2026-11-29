@@ -106,6 +106,8 @@ notion: "21de66cd8c78803186b2e9a38f160a4f"
 
 **Окрема подяка** Олександру Тріфану та проєкту [«Кавалерія»](https://docs.google.com/document/d/1muJ6oUX9D6l9wXYR_V6oiT2YRO1K1bBzjpvAPJd6BmE/edit?tab=t.gl7put48p3sk) за натхнення допрацювати гру до кінця.
 
+Цей проєкт зроблено саме таким чином, щоб Андрій «Fiskiller» Гусаров не гундів.
+
 ## Офіційний текст
 
 *This work is partly based on Fate Core System and Fate Accelerated Edition (found at [http://www.faterpg.com/](http://faterpg.com/)), products of Evil Hat Productions, LLC, developed, authored, and edited by Leonard Balsera, Brian Engard, Jeremy Keller, Ryan Macklin, Mike Olson, Clark Valentine, Amanda Valentine, Fred Hicks, and Rob Donoghue, and licensed for our use under the Creative Commons Attribution 3.0 Unported license ([http://creativecommons.org/licenses/by/3.0/](https://creativecommons.org/licenses/by/3.0/)).*
