@@ -643,9 +643,9 @@ html[data-theme="dark"] .block-head .sub, html[data-theme="dark"] .foot { color:
 .cmp-seg button { border: 0; border-radius: 6px; padding: 3px 8px; min-height: 24px; background: transparent; color: #a9a59b; font-size: 12px; font-weight: 700; transition: background .15s ease, color .15s ease; }
 .cmp-seg button:hover { color: #e9e6dd; }
 .cmp-seg button.on { background-image: linear-gradient(180deg, #b8d0c0, var(--screen-lo)); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 1px 2px rgba(0,0,0,.5); }
-.app.cmp-on main.sheet { max-width: 520px; width: 100%; margin: 0 auto; }
+.app.cmp-on main.sheet { max-width: 520px; width: 100%; margin: 0 auto; gap: 6px; }
 .app.cmp-on main.sheet > :not(#cmpView):not(#secCargo):not(.foot) { display: none; }
-.cmp-view { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cmp-view { display: flex; flex-direction: column; gap: 6px; min-width: 0; }   /* один крок 6 px між блоками, як у Foundry (автор, 2026-12-02) */
 .cmp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .cmp-port { width: 56px; height: 56px; flex: none; display: grid; place-items: center; border: 2px solid #1e1b17; border-radius: 8px; background: #2a2722; color: #d9cfb2; }
 .cmp-port svg { width: 36px; height: 36px; }
@@ -714,6 +714,10 @@ html[data-theme="dark"] .cmp-who small { color: #b9b3a8; }
 .app.cmp-on .cargo td.sum .svc-btn { white-space: normal; padding-left: 6px; padding-right: 6px; line-height: 1.15; }
 /* × рядка вантажу прилипає праворуч у компактному (автор, 2026-11-27): у вузькому вікні (Owlbear 460 px) таблиця прокручується, а × видно завжди;
    тло непрозоре (колір екрана), тінь ліворуч показує, що під ним прокручується решта рядка */
+/* Порожній вантаж у компактному на 460 px (дефект 2026-12-02): заголовки ширші за рамку, тож напис «Порожньо…» обрізався
+   праворуч; без рядків заголовки не потрібні — таблиця вужча за рамку, напис переноситься й видно весь */
+.app.cmp-on .cargo-wrap:has(td.empty-note) thead { display: none; }
+.app.cmp-on .cargo td.empty-note { white-space: normal; }
 .app.cmp-on .cargo th:last-child, .app.cmp-on .cargo td:last-child:not([colspan]) { position: sticky; right: 0; z-index: 1; background-color: var(--screen); box-shadow: -6px 0 6px -6px rgba(0,0,0,.45); }
 @media (max-width: 420px) { .cmp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cmp-pips .pip { width: 24px; height: 24px; } }   /* лампи запасу ходу й скриньки — 24 px, як −/+ */
 /* аркуш у рамці вікі правил (?embed=1, пакет Б, автор 2026-11-28): назву, тему й підпис веде вікі; «?» — у кінці ряду кнопок */
