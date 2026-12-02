@@ -2113,8 +2113,9 @@ const DRUGS = {
   'Рад-Ікс':{ch:2, drug:true, day:true, eff:{t:'радіація завдає лише половини шкоди'}, d:'Протягом дня радіація завдає лише половини шкоди.'},
   'Отрута-Ікс':{ch:2, drug:true, day:true, eff:{t:'отрути завдають лише половини шкоди'}, d:'Протягом дня отрути завдають лише половини шкоди.'},
   'Психо':{ch:5, drug:true, eff:{attr:{VTR:-1,IN:-1}, dmg:2, t:'+2 шкоди будь-якою зброєю, −1 ВТР і −1 ІН'}, d:'До кінця сцени +2 шкоди будь-якою зброєю, але −1 ВТР і −1 ІН.'},
-  'Гідра':{ch:2, drug:true, info:'Обери один наслідок фізичної шкоди, познач його як вилікуваний і перейменуй. Легкий минає одразу, середній — до кінця наступної сцени, тяжкий — до кінця поточної сесії.'},
-  'Меланжева кислота':{ch:2, drug:true, info:'Обери один наслідок психічної шкоди, познач його як вилікуваний і перейменуй. Легкий минає одразу, середній — до кінця наступної сцени, тяжкий — до кінця поточної сесії. Також притлумлює невиліковну залежність і знімає ломку на одну сесію.'},
+  /* fastHeal: обраний непролікований наслідок вилікувано одразу (chem.js fastHeal; автор, 2026-12-02) */
+  'Гідра':{ch:2, drug:true, fastHeal:'phys', d:'Обери один наслідок фізичної шкоди, познач його як вилікуваний і перейменуй. Легкий минає одразу, середній — до кінця наступної сцени, тяжкий — до кінця поточної сесії.'},
+  'Меланжева кислота':{ch:2, drug:true, fastHeal:'psy', d:'Обери один наслідок психічної шкоди, познач його як вилікуваний і перейменуй. Легкий минає одразу, середній — до кінця наступної сцени, тяжкий — до кінця поточної сесії. Також притлумлює невиліковну залежність і знімає ломку на одну сесію.', info:'Також притлумлює невиліковну залежність і знімає ломку на одну сесію.'},
   'Адреналін':{ch:0, med:true, other:true, info:'Вколи іншому персонажеві з 0 ОЗ — він одразу приходить до тями з 1 ОЗ і повертається в сцену. Не діє на приречених.'},
   'Хотфікс':{ch:0, robot:true, heal:{base:5,dec:1}, d:'Аналог стимпака для механізмів.'},
   'Критфікс':{ch:0, robot:true, superHeal:true, d:'Аналог суперстимпака для механізмів.'},
@@ -3840,7 +3841,7 @@ function chemKO(){
   }
 }
 /* Лікувальна хімія без інших корисних ефектів: не вживається, якщо ОЗ на максимумі */
-function healOnly(D){ if(!D || !(D.heal||D.superHeal)) return false; const e=D.eff; const pos = e && (Object.values(e.attr||{}).some(v=>v>0) || e.armor || e.psi || e.dmg); return !pos; }
+function healOnly(D){ if(!D || !(D.heal||D.superHeal) || D.fastHeal) return false; const e=D.eff; const pos = e && (Object.values(e.attr||{}).some(v=>v>0) || e.armor || e.psi || e.dmg); return !pos; }
 function hpIsFull(){ const d=compute(st); return curHp(d) >= d.hp + chemHpTemp(); }
 function curHp(d){ return (st.hpCur===''||st.hpCur==null) ? d.hp : (parseInt(st.hpCur,10)||0); }
 let chemSeq=0;
@@ -3859,7 +3860,11 @@ function useItem(i){
   if(D.booster){ attr=boosterAttr(o); if(!attr){ toast('Обери в рядку, який атрибут підсилює бустер.','bad'); return; } }
   const q=parseInt(o.q,10);
   if(!isNaN(q) && q<=0){ toast('Цієї речі не лишилося.','bad'); return; }
-  if(D.heal){ const lim=Math.ceil(D.heal.base/D.heal.dec); if((c.uses[key]||0)>=lim){ toast('«'+key+'»: сьогодні вже застосовано '+lim+' — більше не подіє до «Новий день».','bad'); return; } }
+  if(D.heal && !D.fastHeal){ const lim=Math.ceil(D.heal.base/D.heal.dec); if((c.uses[key]||0)>=lim){ toast('«'+key+'»: сьогодні вже застосовано '+lim+' — більше не подіє до «Новий день».','bad'); return; } }
+  // Гідра й Меланжева кислота: який наслідок лікує — рядок (o.cons), інакше єдиний непролікований; кілька без вибору — відмова
+  // до списання дози; жодного — вживання без лікування (автор, 2026-12-02: від них можна стати залежним)
+  let fk=null;
+  if(D.fastHeal){ const p=fastHealPick(o, d); if(!p){ toast('Обери в рядку, який наслідок лікує '+key+'.','bad'); return; } fk=p.k||null; }
   const msgs=[]; const resist=d.has('Опірність до хімії');
   const longer = !!D.drug && (d.has('Чутливість до хімії') || d.allPerks.includes('Покращений метаболізм'));
   const scenes = longer ? 2 : 1;
@@ -3880,6 +3885,8 @@ function useItem(i){
   }
   if(D.eff && !dup){ const v0=effAttr(d,'VTR'); addEff({t:D.eff.t, attr:D.eff.attr, floor:D.eff.floor, armor:D.eff.armor, psi:D.eff.psi, dmg:D.eff.dmg}); const v1=effAttr(d,'VTR');
     if(v1!==v0){ const e=(D.day?c.day:c.scene).slice(-1)[0]; const n=3*(v1-v0); e.hpTemp=n; e.t+=', '+(n>0?'+':'−')+Math.abs(n)+' до максимуму ОЗ'; const nm=hpMaxNow(d); if(n>0){ cur+=n; } else { cur=Math.min(cur, nm); } st.hpCur=String(cur); msgs.push('Витривалість '+(n>0?'вища':'нижча')+' — максимум ОЗ '+(n>0?'+':'−')+Math.abs(n)+' до кінця дії'+(n<0?' (поточні ОЗ не вищі за новий максимум)':'')+'.'); } if(!D.heal) msgs.push(key+': '+D.eff.t+(D.day?' (до кінця дня)':longer?' (дві сцени)':' (до кінця сцени)')+'.'); }
+  // нічого лікувати: Гідра й Меланжева (жіночий рід) — затверджений текст; дизайнерські — нейтральний (диспетчер, 2026-12-02)
+  if(D.fastHeal){ msgs.push(fk ? fastHeal(fk) : (key==='Гідра'||key==='Меланжева кислота') ? 'Немає наслідку, який могла б вилікувати '+key+'.' : 'Лікувати нічого: немає непролікованого наслідку.'); delete o.cons; }
   if(D.info) msgs.push(D.info);
   if(longer && (D.eff||D.booze||D.booster)) msgs.push((d.has('Чутливість до хімії')?'Чутливість до хімії':'Покращений метаболізм')+': діє на одну сцену довше.');
   if(!c.used.includes(key)) c.used.push(key);
@@ -3930,14 +3937,37 @@ function treatLight(i){
    (або наступного дня), середній — наприкінці наступної сесії, тяжкий — наприкінці другої сесії після лікування.
    Відлік (автор, 2026-12-01; вердикт Fable): одна функція, за якою і напис на аркуші, і саме зняття.
    treatedDue(k) → null (не проліковано) або {unit:'scene'|'session', left}: left — скільки ще кінців цієї одиниці після
-   поточної; 0 — зникне наприкінці цієї. Штамп consAt[k] ставить перший кінець сцени після галочки; без штампа — «щойно» */
-const TREAT_SESSIONS={m:1,m2:1,h:2};
+   поточної; 0 — зникне наприкінці цієї. Штамп consAt[k] ставить перший кінець сцени після галочки; без штампа — «щойно».
+   Гідра й Меланжева кислота (автор, 2026-12-02; вердикт Fable): позначка fast у штампі — середній минає до кінця наступної
+   сцени (або наступного дня), тяжкий — до кінця поточної сесії; правило береться з TREAT_FAST, напис і зняття ті самі */
+const TREAT_RULE={l:['scene',1], m:['session',1], m2:['session',1], h:['session',2]};
+const TREAT_FAST={m:['scene',1], m2:['scene',1], h:['session',0]};
 function treatedDue(k){
   const T=st.consT||{}; if(!T[k] || !String((st.cons||{})[k]||'').trim()) return null;
   const c=chem(); const a=(st.consAt||{})[k];
-  if(k==='l') return {unit:'scene', left: a ? Math.max(0,(a.scene||0)+1-(c.sceneAbs||0)) : 1};
-  const n=TREAT_SESSIONS[k]; if(!n) return null;
-  return {unit:'session', left: a ? Math.max(0,(a.session||1)+n-(c.session||1)) : n};
+  const r=(a && a.fast && TREAT_FAST[k]) || TREAT_RULE[k]; if(!r) return null;
+  const unit=r[0], n=r[1];
+  if(unit==='scene') return {unit, left: a ? Math.max(0,(a.scene||0)+n-(c.sceneAbs||0)) : n};
+  return {unit, left: a ? Math.max(0,(a.session||1)+n-(c.session||1)) : n};
+}
+/* Гідра й Меланжева кислота (вікі «Наркота, медикаменти, залежність»): обраний непролікований наслідок вилікувано одразу.
+   Легкий минає одразу; середній і тяжкий — проліковані з позначкою fast. Штамп ставиться одразу при вживанні: ті самі
+   sceneAbs / session, що поставив би перший кінець сцени (лічильники ростуть лише після healTreated) */
+function fastHealSlots(d){ d=d||compute(st); const T=st.consT||{}; return ['l','m','m2','h'].filter(k=>(k!=='m2'||d.medSlots>1) && String((st.cons||{})[k]||'').trim() && !T[k]); }
+/* → {k} обраний слот, {none:true} лікувати нічого, null — кілька непролікованих і нічого не вибрано */
+function fastHealPick(o, d){ const S=fastHealSlots(d); if(!S.length) return {none:true}; if(o && S.includes(o.cons)) return {k:o.cons}; return S.length===1 ? {k:S[0]} : null; }
+/* Список «який наслідок» у рядку (макет А, автор 2026-12-02): лише непроліковані; один — уже обрано; жодного — null */
+function fastHealOptions(o, d){
+  const S=fastHealSlots(d); if(!S.length) return null;
+  const cur = o && S.includes(o.cons) ? o.cons : S.length===1 ? S[0] : '';
+  return (S.length>1 ? [{v:'', n:'наслідок…', sel:!cur}] : []).concat(S.map(k=>({v:k, n:CONS_NAME[k]+': '+String(st.cons[k]).trim().slice(0,40), sel:cur===k})));
+}
+function fastHealLabel(D, key){ return 'Наслідок'+(D.fastHeal==='psy'?' від психічної шкоди':D.fastHeal==='phys'?' від фізичної шкоди':'')+', який вилікує '+key; }
+function fastHeal(k){
+  const c=chem(); const T=st.consT||(st.consT={}); const A=st.consAt||(st.consAt={}); const name=String(st.cons[k]).trim();
+  if(k==='l'){ st.cons.l=''; T.l=false; delete A.l; return 'Легкий наслідок «'+name+'» минув — слот вільний.'; }
+  T[k]=true; A[k]={scene:c.sceneAbs||0, session:c.session||1, fast:true};
+  return (k==='h'?'Тяжкий':'Середній')+' наслідок «'+name+'» вилікувано — перейменуй його. Він '+treatedDueText(treatedDue(k))+'.';
 }
 /* Напис відліку (похідні від вікі фрази, затвердив автор 2026-12-01); ключ — (unit, left), не тяжкість */
 function treatedDueText(d){
@@ -5869,6 +5899,7 @@ function useCtl(o,i){
   const D=DRUGS[key]; let sel='';
   const full = healOnly(D) && hpIsFull();
   if(D.booster && !/\(/.test(o.n||'')) sel='<select id="o-attr-'+i+'" data-k="other.'+i+'.attr" aria-label="Атрибут бустера"><option value="">атрибут…</option>'+ATTRS.filter(a=>a.k!=='UDCH').map(a=>'<option value="'+a.k+'"'+(o.attr===a.k?' selected':'')+'>'+a.s+'</option>').join('')+'</select>';
+  if(D.fastHeal){ const fo=fastHealOptions(o, compute(st)); if(fo){ const lb=fastHealLabel(D,key); sel='<select id="o-cons-'+i+'" class="fhsel" data-k="other.'+i+'.cons" aria-label="'+esc(lb)+'" title="'+esc(lb)+'">'+fo.map(x=>'<option value="'+x.v+'"'+(x.sel?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select>'; } }
   const ch = D.ch>0 ? 'залежність '+D.ch : '';
   const treat = (D.heal||D.superHeal) && String(st.cons.l||'').trim() && !(st.consT||{}).l ? '<button type="button" class="btn sm ghost treat" data-act="chem-treat" data-i="'+i+'" title="Замість ОЗ — пролікувати легкий наслідок: '+esc(String(st.cons.l).trim())+'">Лікувати легкий наслідок</button>' : '';
   return sel+'<button type="button" class="btn sm use" data-act="chem-use" data-i="'+i+'"'+(full?' disabled':'')+' title="'+esc(full?'ОЗ уже на максимумі — лікувати нічого.':(D.d||D.info||'')+(ch?' Шанс залежності: '+D.ch+'.':''))+'">'+(D.other?'Застосувати':'Вжити')+'</button>'+(ch?'<small class="usech">'+ch+'</small>':'')+treat;
@@ -5991,7 +6022,8 @@ function onChange(e){
   }
   if(k==='set.psi' && !v){ st.perks=st.perks.filter(p=>!PERK[p.n].psi); st.feats=st.feats.filter(f=>f!=='Псионік'); if(st.arch==='Псионік') st.arch=''; }
   if(/^(species|exp|set\.free)$/.test(k) || k.startsWith('imp.')) clampAttrs();
-  if(k.startsWith('cons.') && !String(v||'').trim()) st.consT[k.slice(5)]=false;
+  // не пролікований (стерта назва чи знята галочка) — без штампа відліку: нова галочка рахує заново, без позначки Гідри
+  if((k.startsWith('cons.') && !String(v||'').trim()) || (k.startsWith('consT.') && !v)){ const s=k.slice(k.indexOf('.')+1); st.consT[s]=false; if(st.consAt) delete st.consAt[s]; }
   render();
 }
 function readPortrait(input){
