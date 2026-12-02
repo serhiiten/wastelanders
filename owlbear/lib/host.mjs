@@ -71,7 +71,10 @@ export function createHost({ OBR, storage, sheet, ui = () => {}, itemId, writer,
    */
   function prepare(st) {
     const r = nextR(myR, regOf(cid))
-    const packed = packSheet({ cid, r, w: myW, st, hp: sheetHp() })
+    // копія, не живий стан аркуша: OBR.scene.items.updateItems проганяє запис через immer, а той глибоко заморожує все,
+    // що покладено в чернетку. CG_GET() віддає сам st аркуша — після «Випадковий» / «Створити» / кешу / закриття вікна
+    // аркуш уже не міг змінити st.sit, st.chem тощо, доки вікно не відкрили наново (вада, живий Owlbear, 2026-12-02)
+    const packed = packSheet({ cid, r, w: myW, st: JSON.parse(JSON.stringify(st)), hp: sheetHp() })
     let p = tokenP(st)
     if (!itemFits(packed, owner, p)) {
       if (!p || !itemFits(packed, owner, null)) {
